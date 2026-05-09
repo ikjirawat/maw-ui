@@ -250,6 +250,7 @@ export function useSessions() {
   const statuses = useFeedStatusStore((s) => s.statuses);
 
   const agents: AgentState[] = useMemo(() => {
+    const processNames = new Set(["claude", "bash", "node", "bun", "zsh", "fish", "sh"]);
     const list = sessions.flatMap((s) =>
       s.windows.map((w) => {
         const key = `${s.name}:${w.index}`;
@@ -259,9 +260,22 @@ export function useSessions() {
           const wtMatch = base.match(/[.-]wt-(?:\d+-)?(.+)$/);
           project = wtMatch ? `wt:${wtMatch[1]}` : base;
         }
+        // tmux automatic-rename can overwrite window name with process name;
+        // fall back to oracle name derived from session name or cwd
+        let name = w.name;
+        if (processNames.has(name.toLowerCase())) {
+          const sessionMatch = s.name.match(/^\d+-(.+)$/);
+          if (sessionMatch) {
+            name = `${sessionMatch[1]}-oracle`;
+          } else if (w.cwd) {
+            const dirName = w.cwd.split("/").pop() || "";
+            const cwdBase = dirName.replace(/\.wt-.*$/, "");
+            if (cwdBase) name = cwdBase;
+          }
+        }
         return {
           target: key,
-          name: w.name,
+          name,
           session: s.name,
           windowIndex: w.index,
           active: w.active,
