@@ -121,11 +121,13 @@ function flushWrite() {
 
 /** Sync server state into localStorage, then rehydrate Zustand. */
 function syncFromServer(name: string) {
+  if (pendingWrite !== null) return;
   fetch(apiUrl("/api/ui-state")).then(async (res) => {
+    if (pendingWrite !== null) return;
     if (!res.ok) return;
     const data = await res.json();
     if (!data || Object.keys(data).length === 0) return;
-    const value = JSON.stringify({ state: data, version: 2 });
+    const value = JSON.stringify({ state: data, version: 3 });
     const existing = localStorage.getItem(name);
     if (value !== existing) {
       localStorage.setItem(name, value);
