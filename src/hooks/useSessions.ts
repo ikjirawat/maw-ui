@@ -286,14 +286,23 @@ export function useSessions() {
       .then(data => {
         if (data?.agents) setFleetRoster(data.agents);
       })
-      .catch(() => {});
+      .catch((e) => console.warn("[useSessions] fleet roster fetch failed:", e));
   }, []);
 
   const sleepingAgents: SleepingAgent[] = useMemo(() => {
     const activeNames = new Set(agents.map(a => a.name.replace(/-oracle$/, "")));
+    const seen = new Set<string>();
     return Object.entries(fleetRoster)
-      .filter(([name]) => !activeNames.has(name))
-      .map(([name, node]) => ({ name: `${name}-oracle`, node: node as string }));
+      .filter(([name]) => {
+        const normalized = name.replace(/-oracle$/, "");
+        if (activeNames.has(normalized) || seen.has(normalized)) return false;
+        seen.add(normalized);
+        return true;
+      })
+      .map(([name, node]) => {
+        const normalized = name.replace(/-oracle$/, "");
+        return { name: `${normalized}-oracle`, node: node as string };
+      });
   }, [agents, fleetRoster]);
 
   const feedActive = useMemo(() => activeOracles(feedEvents, 5 * 60_000), [feedEvents]);
