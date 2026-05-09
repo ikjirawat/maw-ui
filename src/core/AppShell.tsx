@@ -11,7 +11,7 @@ import { StatusBar } from "../components/StatusBar";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { PinLock } from "../components/PinLock";
 import { setSoundMuted } from "../lib/sounds";
-import type { AgentState } from "../lib/types";
+import type { AgentState, SleepingAgent } from "../lib/types";
 
 interface AppShellProps {
   /** Current view name for StatusBar highlight */
@@ -31,6 +31,7 @@ export interface AppContext {
   feedActive: ReturnType<typeof useSessions>["feedActive"];
   agentFeedLog: ReturnType<typeof useSessions>["agentFeedLog"];
   teams: ReturnType<typeof useSessions>["teams"];
+  sleepingAgents: SleepingAgent[];
   connected: boolean;
   reconnecting: boolean;
   send: (msg: object) => void;
@@ -38,7 +39,7 @@ export interface AppContext {
 }
 
 export function AppShell({ view, fullHeight, children }: AppShellProps) {
-  const { sessions, agents, eventLog, addEvent, handleMessage, feedEvents, feedActive, agentFeedLog, teams } = useSessions();
+  const { sessions, agents, eventLog, addEvent, handleMessage, feedEvents, feedActive, agentFeedLog, teams, sleepingAgents } = useSessions();
 
   const muted = useFleetStore((s) => s.muted);
   const toggleMuted = useFleetStore((s) => s.toggleMuted);
@@ -58,7 +59,7 @@ export function AppShell({ view, fullHeight, children }: AppShellProps) {
     : "relative min-h-screen";
 
   const ctx: AppContext = {
-    sessions, agents, eventLog, addEvent, feedEvents, feedActive, agentFeedLog, teams,
+    sessions, agents, eventLog, addEvent, feedEvents, feedActive, agentFeedLog, teams, sleepingAgents,
     connected, reconnecting, send, onSelectAgent,
   };
 

@@ -33,6 +33,11 @@ export interface AgentEvent {
   detail: string;
 }
 
+export interface SleepingAgent {
+  name: string;
+  node: string;
+}
+
 export type AskType = "input" | "attention" | "plan" | "report" | "meeting" | "handoff";
 
 export interface AskItem {

@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { agentColor, agentIcon } from "../lib/constants";
+import { agentColor, agentIcon, oracleTraits } from "../lib/constants";
 import { useAgentPreview } from "../lib/previewStore";
 import type { PaneStatus } from "../lib/types";
 
@@ -14,16 +14,18 @@ interface AgentAvatarProps {
   name: string;
   target: string;
   status: PaneStatus;
-  preview?: string;  // optional — falls back to preview store
+  preview?: string;
   accent: string;
   activity?: string;
+  sleeping?: boolean;
   onClick: () => void;
 }
 
-export const AgentAvatar = memo(function AgentAvatar({ name, target, status, preview: previewProp, accent, activity, onClick }: AgentAvatarProps) {
+export const AgentAvatar = memo(function AgentAvatar({ name, target, status, preview: previewProp, accent, activity, sleeping, onClick }: AgentAvatarProps) {
   const storePreview = useAgentPreview(target);
   const preview = previewProp || storePreview;
-  const color = agentColor(name);
+  const traits = oracleTraits(name);
+  const color = traits?.color || agentColor(name);
   const fx = STATUS_FX[status];
   const filterId = `glow-${target.replace(/[^a-z0-9]/gi, "-")}`;
   const auraId = `aura-${target.replace(/[^a-z0-9]/gi, "-")}`;
@@ -33,12 +35,12 @@ export const AgentAvatar = memo(function AgentAvatar({ name, target, status, pre
   const icon = agentIcon(name);
   const isCompacting = preview.toLowerCase().includes("compacting");
 
-  // Deterministic features from name hash
+  // Use ORACLE_TRAITS when available, fall back to hash-based features
   let h = 0;
   for (let i = 0; i < name.length; i++) h = ((h << 5) - h + name.charCodeAt(i)) | 0;
-  const hasEars = Math.abs(h) % 3 === 0; // cat ears
-  const hasAntenna = !hasEars && Math.abs(h) % 3 === 1; // antenna
-  const eyeStyle = Math.abs(h >> 4) % 3; // 0=round, 1=happy, 2=star
+  const hasEars = traits ? traits.hasEars : Math.abs(h) % 3 === 0;
+  const hasAntenna = traits ? traits.hasAntenna : (!hasEars && Math.abs(h) % 3 === 1);
+  const eyeStyle = traits ? traits.eyeStyle : Math.abs(h >> 4) % 3;
 
   return (
     <g
@@ -149,28 +151,27 @@ export const AgentAvatar = memo(function AgentAvatar({ name, target, status, pre
       )}
 
       {/* === EYES === */}
-      {eyeStyle === 0 && (
+      {sleeping ? (
         <>
-          {/* Round sparkly eyes */}
+          <line x1={-9} y1={-12} x2={-5} y2={-12} stroke="#555" strokeWidth={2} strokeLinecap="round" />
+          <line x1={5} y1={-12} x2={9} y2={-12} stroke="#555" strokeWidth={2} strokeLinecap="round" />
+        </>
+      ) : eyeStyle === 0 ? (
+        <>
           <circle cx={-7} cy={-12} r={4.5} fill="#fff" />
           <circle cx={7} cy={-12} r={4.5} fill="#fff" />
           <circle cx={-6} cy={-12} r={2.5} fill="#222" />
           <circle cx={8} cy={-12} r={2.5} fill="#222" />
-          {/* Sparkle */}
           <circle cx={-5} cy={-13.5} r={1} fill="#fff" />
           <circle cx={9} cy={-13.5} r={1} fill="#fff" />
         </>
-      )}
-      {eyeStyle === 1 && (
+      ) : eyeStyle === 1 ? (
         <>
-          {/* Happy closed eyes ^_^ */}
           <path d="M -10 -12 Q -7 -15 -4 -12" fill="none" stroke="#222" strokeWidth={1.8} strokeLinecap="round" />
           <path d="M 4 -12 Q 7 -15 10 -12" fill="none" stroke="#222" strokeWidth={1.8} strokeLinecap="round" />
         </>
-      )}
-      {eyeStyle === 2 && (
+      ) : (
         <>
-          {/* Star eyes */}
           <circle cx={-7} cy={-12} r={4.5} fill="#fff" />
           <circle cx={7} cy={-12} r={4.5} fill="#fff" />
           <text x={-7} y={-9.5} textAnchor="middle" fill={color} fontSize={7} fontWeight="bold">*</text>
@@ -268,6 +269,13 @@ export const AgentAvatar = memo(function AgentAvatar({ name, target, status, pre
             textShadow: `0 0 4px ${accent}`,
           }}>{preview.slice(0, 45)}</div>
         </foreignObject>
+      )}
+
+      {sleeping && (
+        <text x={20} y={-35} fontSize={8} fill="#64748b" opacity={0.6}
+          fontFamily="'SF Mono', monospace" style={{ animation: "agent-pulse 2s ease-in-out infinite" }}>
+          zzz
+        </text>
       )}
 
       {/* Tooltip rendered as HTML in AgentCard */}

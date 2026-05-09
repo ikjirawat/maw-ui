@@ -73,11 +73,36 @@ export const ORACLE_ICONS: Record<string, string> = {
   apollo: "☀️",
   nexus: "🔍",
   xiaoer: "🍵",
+  imp: "📋",
+  bake: "🔒",
+  flufee: "🧸",
+  teda: "🧪",
+  supra: "🏛️",
+  emp: "👑",
+  phena: "🌸",
+  feebie: "🦅",
 };
 
 export function agentIcon(name: string): string | undefined {
   const key = name.replace(/-oracle$/, "").replace(/-/g, "").toLowerCase();
   return ORACLE_ICONS[key];
+}
+
+// Per-oracle personality traits — overrides hash-based features for known oracles
+export const ORACLE_TRAITS: Record<string, { color: string; eyeStyle: number; hasEars: boolean; hasAntenna: boolean }> = {
+  imp:    { color: "#4ecdc4", eyeStyle: 1, hasEars: false, hasAntenna: true },
+  bake:   { color: "#ff6b6b", eyeStyle: 0, hasEars: false, hasAntenna: false },
+  flufee: { color: "#dda0dd", eyeStyle: 1, hasEars: true,  hasAntenna: false },
+  teda:   { color: "#ffa07a", eyeStyle: 2, hasEars: false, hasAntenna: true },
+  supra:  { color: "#45b7d1", eyeStyle: 0, hasEars: false, hasAntenna: false },
+  emp:    { color: "#f7dc6f", eyeStyle: 0, hasEars: false, hasAntenna: false },
+  phena:  { color: "#82e0aa", eyeStyle: 1, hasEars: true,  hasAntenna: false },
+  feebie: { color: "#bb8fce", eyeStyle: 2, hasEars: false, hasAntenna: true },
+};
+
+export function oracleTraits(name: string): { color: string; eyeStyle: number; hasEars: boolean; hasAntenna: boolean } | undefined {
+  const key = name.replace(/-oracle$/, "").replace(/-/g, "").toLowerCase();
+  return ORACLE_TRAITS[key];
 }
 
 // Agent capsule colors (deterministic by name hash)

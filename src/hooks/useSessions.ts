@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
-import type { Session, AgentState, AgentEvent } from "../lib/types";
+import type { Session, AgentState, AgentEvent, SleepingAgent } from "../lib/types";
 import type { Team } from "../components/TeamPanel";
 import { apiUrl } from "../lib/api";
 import { stripAnsi } from "../lib/ansi";
@@ -278,6 +278,24 @@ export function useSessions() {
     return list;
   }, [sessions, statuses]);
 
+  // Fleet roster: all known oracles from config
+  const [fleetRoster, setFleetRoster] = useState<Record<string, string>>({});
+  useEffect(() => {
+    fetch(apiUrl("/api/config"))
+      .then(r => r.json())
+      .then(data => {
+        if (data?.agents) setFleetRoster(data.agents);
+      })
+      .catch(() => {});
+  }, []);
+
+  const sleepingAgents: SleepingAgent[] = useMemo(() => {
+    const activeNames = new Set(agents.map(a => a.name.replace(/-oracle$/, "")));
+    return Object.entries(fleetRoster)
+      .filter(([name]) => !activeNames.has(name))
+      .map(([name, node]) => ({ name: `${name}-oracle`, node: node as string }));
+  }, [agents, fleetRoster]);
+
   const feedActive = useMemo(() => activeOracles(feedEvents, 5 * 60_000), [feedEvents]);
 
   const agentFeedLog = useMemo((): Map<string, FeedEvent[]> => {
@@ -292,5 +310,5 @@ export function useSessions() {
     return map;
   }, [feedEvents, resolveAgentFromFeed]);
 
-  return { sessions, agents, eventLog, addEvent, handleMessage, feedEvents, feedActive, agentFeedLog, teams };
+  return { sessions, agents, eventLog, addEvent, handleMessage, feedEvents, feedActive, agentFeedLog, teams, sleepingAgents };
 }
