@@ -44,7 +44,7 @@ function AgentControls({ agent, displayName, accent, inputOpen, send, onMic }: {
       {/* Busy → pause, Idle/Crashed → play (wake/restart), Ready → nothing */}
       {isBusy && (
         <button
-          className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
+          className="w-11 h-11 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
           style={{ background: "rgba(251,191,36,0.12)" }}
           onClick={(e) => { e.stopPropagation(); send({ type: "sleep", target: agent.target }); }}
           title="Sleep (Ctrl+C)" aria-label={`Sleep ${displayName}`}
@@ -56,7 +56,7 @@ function AgentControls({ agent, displayName, accent, inputOpen, send, onMic }: {
       )}
       {(isIdle || isCrashed) && (
         <button
-          className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
+          className="w-11 h-11 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
           style={{ background: isCrashed ? "rgba(239,68,68,0.15)" : "rgba(34,197,94,0.12)" }}
           onClick={(e) => { e.stopPropagation(); send({ type: "wake", target: agent.target, command: guessCommand(agent.name) }); }}
           title={isCrashed ? "Restart (crashed)" : "Wake (restart)"} aria-label={`Wake ${displayName}`}
@@ -65,7 +65,7 @@ function AgentControls({ agent, displayName, accent, inputOpen, send, onMic }: {
         </button>
       )}
       <button
-        className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
+        className="w-11 h-11 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
         style={{ background: inputOpen ? accent : `${accent}20`, boxShadow: inputOpen ? `0 0 16px ${accent}80` : "none" }}
         onClick={onMic} aria-label={`Talk to ${displayName}`}
       >
@@ -95,11 +95,11 @@ function AgentInfo({ agent, isBusy, displayName, accent, agoLabel, feedLog, team
     agentTeam?.members[0]?.color ? COLOR_MAP[agentTeam.members[0].color] || "#888" : "#888";
   return (
     <div className="flex flex-col gap-1 flex-1 min-w-0">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
         <span className="text-[15px] font-semibold truncate" style={{ color: isBusy ? accent : "#E2E8F0" }}>
           {displayName}
         </span>
-        <span className="text-[11px] font-mono px-2.5 py-1 rounded-md flex-shrink-0" style={{
+        <span className="text-[11px] font-mono px-2.5 py-1 rounded-md" style={{
           background: isBusy ? "#ffa72620" : agent.status === "ready" ? "#22C55E18" : agent.status === "crashed" ? "#ef444420" : "rgba(255,255,255,0.06)",
           color: isBusy ? "#ffa726" : agent.status === "ready" ? "#22C55E" : agent.status === "crashed" ? "#ef4444" : "#94A3B8",
         }}>
@@ -328,7 +328,7 @@ export const AgentRow = memo(function AgentRow({
           <span className="text-[10px] font-mono px-2 py-0.5 rounded-md" style={{ background: "rgba(255,255,255,0.04)", color: "#64748B" }}>sleeping</span>
           {send && (
             <button
-              className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
+              className="w-11 h-11 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
               style={{ background: "rgba(34,197,94,0.15)", opacity: 1 }}
               onClick={(e) => { e.stopPropagation(); send({ type: "wake", target: agent.target, command: guessCommand(agent.name) }); }}
               title="Wake" aria-label={`Wake ${displayName}`}

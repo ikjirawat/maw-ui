@@ -1083,6 +1083,7 @@ function App() {
   return (
     <div className="h-screen flex flex-col" style={{ background: "#020a18" }}>
       <header className="flex items-center gap-4 px-6 py-3 border-b" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+        <a href="/" className="text-white/30 hover:text-white/60 transition-colors text-sm" title="Back to Office">←</a>
         <div className="flex items-center gap-3">
           <span className="text-xl">🕸</span>
           <h1 className="text-lg font-black tracking-tight" style={{ color: "#00f5d4" }}>Federation Mesh</h1>
@@ -1123,7 +1124,7 @@ function App() {
         <div ref={mountRef} className="flex-1" onPointerMove={handlePointerMove} onClick={handleClick} />
 
         {/* Sidebar */}
-        <div className="w-[240px] flex-shrink-0 border-l overflow-y-auto p-4 space-y-4" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+        <div className="hidden md:block w-[240px] flex-shrink-0 border-l overflow-y-auto p-4 space-y-4" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
           {selAgent ? (
             <>
               <div>

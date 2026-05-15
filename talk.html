@@ -264,7 +264,7 @@ const XTERM_THEME = {
 const term = new Terminal({
   theme: XTERM_THEME,
   fontFamily: "Monaco, 'Cascadia Code', 'Fira Code', 'JetBrains Mono', monospace",
-  fontSize: 13,
+  fontSize: window.innerWidth < 768 ? 11 : 13,
   lineHeight: 1.35,
   cursorBlink: false,
   cursorStyle: 'underline',
@@ -286,6 +286,8 @@ requestAnimationFrame(() => fitAddon.fit());
 // ===== CONNECT TO ORACLE =====
 let oracleTarget = null;
 let ws = null;
+let retryCount = 0;
+const MAX_RETRIES = 8;
 
 async function findTarget() {
   try {
@@ -311,11 +313,19 @@ async function connect() {
 
   oracleTarget = await findTarget();
   if (!oracleTarget) {
-    overlayEl.textContent = `Oracle "${oracle}" not found. Retrying...`;
+    retryCount++;
+    if (retryCount >= MAX_RETRIES) {
+      overlayEl.textContent = `Oracle "${oracle}" not found after ${MAX_RETRIES} attempts. Refresh to retry.`;
+      statusDot.className = 'status-dot error';
+      return;
+    }
+    const delay = Math.min(5000 * Math.pow(1.5, retryCount - 1), 30000);
+    overlayEl.textContent = `Oracle "${oracle}" not found. Retry ${retryCount}/${MAX_RETRIES} in ${Math.round(delay/1000)}s...`;
     statusDot.className = 'status-dot error';
-    setTimeout(connect, 5000);
+    setTimeout(connect, delay);
     return;
   }
+  retryCount = 0;
 
   overlayEl.textContent = `Connecting to ${oracleTarget}...`;
 
@@ -353,8 +363,14 @@ async function connect() {
 
   ws.onclose = () => {
     statusDot.className = 'status-dot error';
-    term.write('\r\n\x1b[31m[connection closed — reconnecting...]\x1b[0m\r\n');
-    setTimeout(connect, 3000);
+    retryCount++;
+    if (retryCount >= MAX_RETRIES) {
+      term.write('\r\n\x1b[31m[connection closed — max retries reached. Refresh to reconnect.]\x1b[0m\r\n');
+      return;
+    }
+    const delay = Math.min(3000 * Math.pow(1.5, retryCount - 1), 30000);
+    term.write(`\r\n\x1b[31m[connection closed — reconnecting in ${Math.round(delay/1000)}s (${retryCount}/${MAX_RETRIES})...]\x1b[0m\r\n`);
+    setTimeout(connect, delay);
   };
 
   ws.onerror = () => {

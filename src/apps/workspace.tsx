@@ -259,10 +259,10 @@ function App() {
       </header>
 
       {/* Main */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
 
         {/* LEFT: Nodes + Agents */}
-        <div className="w-[340px] flex-shrink-0 border-r overflow-y-auto p-4 space-y-4" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+        <div className="lg:w-[340px] flex-shrink-0 border-b lg:border-b-0 lg:border-r overflow-y-auto p-4 space-y-4" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
 
           {nodeList.length === 0 && (
             <div className="text-center py-12">
@@ -390,7 +390,7 @@ function App() {
         </div>
 
         {/* RIGHT: Stats */}
-        <div className="w-[200px] flex-shrink-0 border-l overflow-y-auto p-3 space-y-4" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+        <div className="lg:w-[200px] flex-shrink-0 border-t lg:border-t-0 lg:border-l overflow-y-auto p-3 space-y-4" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
 
           <StatSection title="By Node" color="#a78bfa">
             {nodeList.map(n => {

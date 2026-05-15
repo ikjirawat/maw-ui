@@ -137,7 +137,7 @@ export const InboxOverlay = memo(function InboxOverlay({ send, onClose }: { send
           <h2 className="text-sm font-bold tracking-wider text-cyan-400 uppercase">
             Inbox {pending.length > 0 && <span className="text-red-400">({pending.length})</span>}
           </h2>
-          <button onClick={onClose} className="text-white/30 hover:text-white/60 text-lg leading-none px-1">&times;</button>
+          <button onClick={onClose} className="text-white/30 hover:text-white/60 text-lg leading-none p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center">&times;</button>
         </div>
 
         {/* Content */}

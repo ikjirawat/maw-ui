@@ -44,7 +44,7 @@ export function Sidebar() {
   )].sort((a, b) => b.ts - a.ts);
 
   return (
-    <div className="w-[240px] flex-shrink-0 border-l overflow-hidden flex flex-col"
+    <div className="hidden md:flex w-[240px] flex-shrink-0 border-l overflow-hidden flex-col"
       style={{ borderColor: "rgba(255,255,255,0.1)", background: "rgba(3,10,24,0.98)" }}>
 
       {/* Tab bar */}

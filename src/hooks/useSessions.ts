@@ -186,6 +186,9 @@ export function useSessions() {
     }
   }, [resolveAgentFromFeed]);
 
+  const detectAskRef = useRef(detectAsk);
+  detectAskRef.current = detectAsk;
+
   const handleMessage = useCallback((data: any) => {
     if (data.type === "sessions") {
       setSessions((data.sessions as Session[]).filter(s => !s.name.startsWith("maw-pty-")));
@@ -215,7 +218,7 @@ export function useSessions() {
         return next.length > MAX_FEED ? next.slice(-MAX_FEED) : next;
       });
       updateStatusFromFeed(feedEvent);
-      detectAsk(feedEvent);
+      detectAskRef.current(feedEvent);
     } else if (data.type === "feed-history") {
       const events = (data.events as FeedEvent[]).slice(-MAX_FEED);
       setFeedEvents(events);

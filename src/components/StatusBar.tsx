@@ -67,7 +67,7 @@ interface StatusBarProps {
   children?: ReactNode;
 }
 
-const NAV_ITEMS = [
+const NAV_ITEMS_SPA = [
   { href: "#mission", label: "Mission", id: "mission" },
   { href: "#dashboard", label: "Dashboard", id: "dashboard" },
   { href: "#fleet", label: "Fleet", id: "fleet" },
@@ -77,12 +77,26 @@ const NAV_ITEMS = [
   { href: "#chat", label: "Chat", id: "chat" },
   { href: "#teams", label: "Teams", id: "teams" },
   { href: "#federation", label: "Fed", id: "federation" },
-  // "Pro" removed — DashboardPro is now the default #dashboard
   { href: "/federation_2d.html", label: "2D", id: "federation-2d" },
-  // Board, Loops, Jarvis, Fame, BoB removed — no upstream backends
-  // (from BankCurfew's fork, PR #19). Files kept per Nothing is Deleted.
   { href: "#config", label: "Config", id: "config" },
 ];
+
+const NAV_ITEMS_STANDALONE = [
+  { href: "/mission.html", label: "Mission", id: "mission" },
+  { href: "/dashboard.html", label: "Dashboard", id: "dashboard" },
+  { href: "/fleet.html", label: "Fleet", id: "fleet" },
+  { href: "/office.html", label: "Office", id: "office" },
+  { href: "/overview.html", label: "Overview", id: "overview" },
+  { href: "/terminal.html", label: "Terminal", id: "terminal" },
+  { href: "/chat.html", label: "Chat", id: "chat" },
+  { href: "/", label: "Teams", id: "teams" },
+  { href: "/federation.html", label: "Fed", id: "federation" },
+  { href: "/federation_2d.html", label: "2D", id: "federation-2d" },
+  { href: "/config.html", label: "Config", id: "config" },
+];
+
+const isSPA = typeof window !== "undefined" && (window.location.pathname === "/" || window.location.pathname.endsWith("/index.html"));
+const NAV_ITEMS = isSPA ? NAV_ITEMS_SPA : NAV_ITEMS_STANDALONE;
 
 const isTouch = typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
 
@@ -116,91 +130,142 @@ function useFleetTotal() {
 
 export const StatusBar = memo(function StatusBar({ connected, agentCount, sessionCount, tabCount = 0, activeView = "office", askCount = 0, onInbox, onJump, muted, onToggleMute, children }: StatusBarProps) {
   const { total } = useFleetTotal();
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-3 gap-y-2 mx-4 sm:mx-6 mt-3 px-4 sm:px-6 py-2.5 rounded-2xl bg-black/50 backdrop-blur-xl border border-white/[0.06] shadow-[0_4px_30px_rgba(0,0,0,0.4)]">
-      <a href="#office" className="text-base sm:text-lg font-bold tracking-[4px] sm:tracking-[6px] text-cyan-400 uppercase whitespace-nowrap hover:text-cyan-300 transition-colors">
-        ARRA Office
-      </a>
-
-      <span className="flex items-center gap-1.5 text-sm text-white/70">
-        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${connected ? "bg-emerald-400 shadow-[0_0_6px_#4caf50]" : "bg-red-400 animate-pulse"}`} />
-        {connected ? "LIVE" : "..."}
-      </span>
-
-      {isRemote && activeHost && (
-        <a href="#config" className="text-[10px] font-mono px-2 py-0.5 rounded-md whitespace-nowrap no-underline hover:brightness-125 transition-all" style={{ background: "rgba(168,85,247,0.12)", color: "#c084fc", border: "1px solid rgba(168,85,247,0.2)" }}>
-          {activeHost}
+    <header className="sticky top-0 z-20 mx-4 sm:mx-6 mt-3 rounded-2xl bg-black/50 backdrop-blur-xl border border-white/[0.06] shadow-[0_4px_30px_rgba(0,0,0,0.4)]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:px-6 py-2.5">
+        <a href="#office" className="text-base sm:text-lg font-bold tracking-[4px] sm:tracking-[6px] text-cyan-400 uppercase whitespace-nowrap hover:text-cyan-300 transition-colors">
+          ARRA Office
         </a>
-      )}
 
-      <span className="text-sm text-white/70 whitespace-nowrap">
-        <strong className="text-cyan-400">{agentCount}</strong> agents
-      </span>
-      <span className="text-sm text-white/70 whitespace-nowrap">
-        <strong className="text-purple-400">{sessionCount}</strong> rooms
-      </span>
-      {tabCount > 0 && (
-        <span className="text-sm text-white/70 whitespace-nowrap">
-          <strong className="text-green-400">{tabCount}</strong> tabs
+        <span className="flex items-center gap-1.5 text-sm text-white/70">
+          <span className={`w-2 h-2 rounded-full flex-shrink-0 ${connected ? "bg-emerald-400 shadow-[0_0_6px_#4caf50]" : "bg-red-400 animate-pulse"}`} />
+          {connected ? "LIVE" : "..."}
         </span>
-      )}
-      <span className="text-[10px] text-white/20 font-mono whitespace-nowrap">
-        v{__MAW_VERSION__} · {__MAW_BUILD__}
-      </span>
 
-      {total && total.tokens > 0 && (
-        <span
-          className="text-[10px] font-mono whitespace-nowrap flex items-center gap-1"
-          title={`Fleet total — ${formatTokens(total.tokens)} tokens · $${total.cost.toFixed(2)} est · ${total.sessions} sessions · ${total.agents} agents (source: /api/costs)`}
-          aria-label={`Fleet total ${formatTokens(total.tokens)} tokens, estimated cost ${total.cost.toFixed(2)} dollars`}
-        >
-          <span className="text-amber-400/70">{formatTokens(total.tokens)}</span>
-          <span className="text-white/15">tok</span>
-          {total.cost > 0 && <span className="text-emerald-400/70">· ${total.cost.toFixed(0)}</span>}
+        {isRemote && activeHost && (
+          <a href="#config" className="text-[10px] font-mono px-2 py-0.5 rounded-md whitespace-nowrap no-underline hover:brightness-125 transition-all" style={{ background: "rgba(168,85,247,0.12)", color: "#c084fc", border: "1px solid rgba(168,85,247,0.2)" }}>
+            {activeHost}
+          </a>
+        )}
+
+        <span className="hidden sm:inline text-sm text-white/70 whitespace-nowrap">
+          <strong className="text-cyan-400">{agentCount}</strong> agents
         </span>
-      )}
+        <span className="hidden sm:inline text-sm text-white/70 whitespace-nowrap">
+          <strong className="text-purple-400">{sessionCount}</strong> rooms
+        </span>
+        {tabCount > 0 && (
+          <span className="hidden sm:inline text-sm text-white/70 whitespace-nowrap">
+            <strong className="text-green-400">{tabCount}</strong> tabs
+          </span>
+        )}
+        <span className="hidden lg:inline text-[10px] text-white/20 font-mono whitespace-nowrap">
+          v{__MAW_VERSION__} · {__MAW_BUILD__}
+        </span>
 
-      {/* View-specific controls injected by parent */}
-      {children}
+        {total && total.tokens > 0 && (
+          <span
+            className="hidden md:flex text-[10px] font-mono whitespace-nowrap items-center gap-1"
+            title={`Fleet total — ${formatTokens(total.tokens)} tokens · $${total.cost.toFixed(2)} est · ${total.sessions} sessions · ${total.agents} agents (source: /api/costs)`}
+            aria-label={`Fleet total ${formatTokens(total.tokens)} tokens, estimated cost ${total.cost.toFixed(2)} dollars`}
+          >
+            <span className="text-amber-400/70">{formatTokens(total.tokens)}</span>
+            <span className="text-white/15">tok</span>
+            {total.cost > 0 && <span className="text-emerald-400/70">· ${total.cost.toFixed(0)}</span>}
+          </span>
+        )}
 
-      {onToggleMute && <SoundButton muted={muted ?? false} onToggleMute={onToggleMute} />}
+        {children}
 
-      {isTouch && onJump && (
-        <button
-          onClick={onJump}
-          className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold active:scale-95 transition-all whitespace-nowrap"
-          style={{ background: "rgba(34,211,238,0.15)", color: "#22d3ee", border: "1px solid rgba(34,211,238,0.25)" }}
-          title="Jump to agent (⌘J)"
-        >
-          ⌘J
-        </button>
-      )}
+        {onToggleMute && <SoundButton muted={muted ?? false} onToggleMute={onToggleMute} />}
 
-      <nav className={`${isTouch && onJump ? "" : "ml-auto "}flex items-center gap-3 sm:gap-4 text-sm`}>
-        {onInbox && (
-          <button onClick={onInbox} className="relative transition-colors whitespace-nowrap text-white/50 hover:text-white/80 cursor-pointer" title="Inbox (i)">
-            Inbox
-            {askCount > 0 && (
-              <span className="absolute -top-1.5 -right-3 min-w-[18px] h-[18px] flex items-center justify-center rounded-full text-[10px] font-bold text-white bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.6)]">
-                {askCount}
-              </span>
-            )}
+        {isTouch && onJump && (
+          <button
+            onClick={onJump}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-xs font-mono font-bold active:scale-95 transition-all whitespace-nowrap"
+            style={{ background: "rgba(34,211,238,0.15)", color: "#22d3ee", border: "1px solid rgba(34,211,238,0.25)" }}
+            title="Jump to agent (⌘J)"
+          >
+            ⌘J
           </button>
         )}
-        {NAV_ITEMS.map((item) => (
-          <a
-            key={item.id}
-            href={item.href}
-            className={`transition-colors whitespace-nowrap ${
-              activeView === item.id
-                ? "text-cyan-400 font-bold"
-                : "text-white/50 hover:text-white/80"
-            }`}
-          >
-            {item.label}
-          </a>
-        ))}
-      </nav>
+
+        {/* Desktop nav */}
+        <nav className={`${isTouch && onJump ? "" : "ml-auto "}hidden md:flex items-center gap-3 lg:gap-4 text-sm`}>
+          {onInbox && (
+            <button onClick={onInbox} className="relative min-h-[44px] inline-flex items-center transition-colors whitespace-nowrap text-white/50 hover:text-white/80 cursor-pointer" title="Inbox (i)">
+              Inbox
+              {askCount > 0 && (
+                <span className="absolute -top-1.5 -right-3 min-w-[18px] h-[18px] flex items-center justify-center rounded-full text-[10px] font-bold text-white bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.6)]">
+                  {askCount}
+                </span>
+              )}
+            </button>
+          )}
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              className={`min-h-[44px] inline-flex items-center transition-colors whitespace-nowrap ${
+                activeView === item.id
+                  ? "text-cyan-400 font-bold"
+                  : "text-white/50 hover:text-white/80"
+              }`}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Mobile hamburger */}
+        <button
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="ml-auto min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-white/60 hover:text-white/90 transition-colors md:hidden"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? (
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          ) : (
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 9h16.5m-16.5 6.75h16.5" />
+            </svg>
+          )}
+        </button>
+      </div>
+
+      {/* Mobile menu */}
+      {menuOpen && (
+        <nav className="flex flex-col gap-1 px-4 pb-4 md:hidden">
+          {onInbox && (
+            <button onClick={() => { onInbox(); setMenuOpen(false); }} className="relative min-h-[44px] flex items-center gap-2 rounded-lg px-3 text-sm text-white/60 hover:text-white/90 hover:bg-white/[0.06] transition-colors text-left">
+              Inbox
+              {askCount > 0 && (
+                <span className="min-w-[18px] h-[18px] flex items-center justify-center rounded-full text-[10px] font-bold text-white bg-red-500">
+                  {askCount}
+                </span>
+              )}
+            </button>
+          )}
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              onClick={() => setMenuOpen(false)}
+              className={`min-h-[44px] flex items-center rounded-lg px-3 text-sm transition-colors ${
+                activeView === item.id
+                  ? "text-cyan-400 font-bold bg-cyan-400/[0.08]"
+                  : "text-white/60 hover:text-white/90 hover:bg-white/[0.06]"
+              }`}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      )}
     </header>
   );
 });

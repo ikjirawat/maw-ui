@@ -66,7 +66,7 @@ const OverviewTile = memo(function OverviewTile({
         const data = await res.json();
         if (activeRef.current) setContent(data.content || "");
       } catch {}
-      if (activeRef.current) timer = setTimeout(poll, 2000);
+      if (activeRef.current) timer = setTimeout(poll, 5000);
     }
     poll();
     return () => { activeRef.current = false; clearTimeout(timer); };
@@ -249,7 +249,7 @@ export const OverviewGrid = memo(function OverviewGrid({
               {/* Agent tiles grid */}
               <div
                 className="grid gap-3"
-                style={{ gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))" }}
+                style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(340px, 100%), 1fr))" }}
               >
                 {sessionAgents.map((agent, i) => (
                   <OverviewTile

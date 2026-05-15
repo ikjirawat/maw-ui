@@ -38,7 +38,7 @@ export const MissionControl = memo(function MissionControl({
     <div
       ref={mc.containerRef}
       className="relative w-full overflow-hidden"
-      style={{ background: "#020208", height: "calc(100vh - 60px)", cursor: mc.isPanning ? "grabbing" : "default" }}
+      style={{ background: "#020208", height: "calc(100vh - var(--statusbar-h, 60px))", cursor: mc.isPanning ? "grabbing" : "default" }}
       onMouseDown={mc.onMouseDown}
       onMouseMove={mc.onMouseMove}
       onMouseUp={mc.onMouseUp}
@@ -143,7 +143,7 @@ export const MissionControl = memo(function MissionControl({
           style={{
             left: mc.hoverPreview.pos.x,
             top: mc.hoverPreview.pos.y,
-            maxWidth: PREVIEW_CARD.width,
+            maxWidth: `min(${PREVIEW_CARD.width}px, calc(100vw - 2rem))`,
             animation: "fadeSlideIn 0.15s ease-out",
           }}
           onMouseEnter={mc.keepPreview}
@@ -167,7 +167,7 @@ export const MissionControl = memo(function MissionControl({
             style={{
               left: mc.pinnedAnimPos.left,
               top: mc.pinnedAnimPos.top,
-              maxWidth: PREVIEW_CARD.width,
+              maxWidth: `min(${PREVIEW_CARD.width}px, calc(100vw - 2rem))`,
               transition: "left 0.3s ease-out, top 0.3s ease-out",
             }}
           >
@@ -196,7 +196,7 @@ export const MissionControl = memo(function MissionControl({
             if (!agent) return null;
             const room = roomStyle(agent.session);
             return (
-              <div key={target} style={{ flex: 1, minWidth: 280, maxWidth: 700, height: "100%" }}>
+              <div key={target} style={{ flex: 1, minWidth: "min(280px, 100%)", maxWidth: "min(700px, calc(100vw - 2rem))", height: "100%" }}>
                 <HoverPreviewCard
                   agent={agent}
                   roomLabel={room.label}

@@ -29,7 +29,7 @@ export function useWebSocket(onMessage: MessageHandler) {
         setReconnecting(false);
       };
       ws.onmessage = (e) => {
-        try { onMessageRef.current(JSON.parse(e.data)); } catch {}
+        try { onMessageRef.current(JSON.parse(e.data)); } catch (err) { console.error("WebSocket handler error:", err); }
       };
       ws.onclose = () => {
         setConnected(false);

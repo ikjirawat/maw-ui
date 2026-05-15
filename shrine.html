@@ -128,7 +128,7 @@
 </style>
 </head>
 <body>
-
+<div id="shrine-wrapper">
 <div class="particles" id="particles"></div>
 
 <div class="header">
@@ -173,6 +173,7 @@
 </div>
 
 <div class="oracle-grid" id="oracleGrid"></div>
+</div><!-- end shrine-wrapper -->
 
 <div class="footer">
   <a class="back" href="/">← กลับ Office</a>
@@ -311,15 +312,15 @@ function updateDrunkMeter() {
   document.getElementById('drunkLabel').textContent = level.label;
   document.getElementById('drunkLabel').style.color = level.color;
 
-  // Drunk effects on page
+  const wrapper = document.getElementById('shrine-wrapper');
   if (sessionClicks > 30) {
-    document.body.style.filter = `hue-rotate(${Math.sin(sessionClicks/5)*10}deg)`;
+    wrapper.style.filter = `hue-rotate(${Math.sin(sessionClicks/5)*10}deg)`;
   }
   if (sessionClicks > 50) {
-    document.body.style.transform = `rotate(${Math.sin(sessionClicks/3)*0.5}deg)`;
+    wrapper.style.transform = `rotate(${Math.sin(sessionClicks/3)*0.5}deg)`;
   }
   if (sessionClicks >= 100) {
-    document.body.style.animation = 'drunkSpin 5s ease-in-out infinite';
+    wrapper.style.animation = 'drunkSpin 5s ease-in-out infinite';
   }
 }
 

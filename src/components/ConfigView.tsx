@@ -186,6 +186,7 @@ export const ConfigView = memo(function ConfigView() {
   const [dirty, setDirty] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [newName, setNewName] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const originalRef = useRef("");
 
   const loadFiles = useCallback(() => {
@@ -303,9 +304,20 @@ export const ConfigView = memo(function ConfigView() {
   }, [dirty, handleSave]);
 
   return (
-    <div className="flex-1 flex min-h-0 mx-4 sm:mx-6 mb-3 rounded-2xl overflow-hidden border border-white/[0.06]">
+    <div className="flex-1 flex min-h-0 mx-4 sm:mx-6 mb-3 rounded-2xl overflow-hidden border border-white/[0.06] relative">
+      {/* Mobile sidebar toggle */}
+      <button
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        className="absolute top-2 left-2 z-10 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-white/60 hover:text-white/90 md:hidden"
+        style={{ background: "rgba(8,8,14,0.9)" }}
+        aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+      >
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d={sidebarOpen ? "M6 18 18 6M6 6l12 12" : "M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"} />
+        </svg>
+      </button>
       {/* Sidebar */}
-      <div className="w-[220px] flex-shrink-0 flex flex-col border-r border-white/[0.06]" style={{ background: "#08080e" }}>
+      <div className={`${sidebarOpen ? "absolute inset-y-0 left-0 z-20" : "hidden"} md:relative md:block w-[220px] flex-shrink-0 flex flex-col border-r border-white/[0.06]`} style={{ background: "#08080e" }}>
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.06]">
           <span className="text-[10px] font-mono text-white/30 tracking-[2px] uppercase">Files</span>
           <button
@@ -373,7 +385,7 @@ export const ConfigView = memo(function ConfigView() {
                     {f.name.replace(/\.json(\.disabled)?$/, "")}
                   </span>
                   {isFleet && (
-                    <div className="hidden group-hover:flex items-center gap-0.5 flex-shrink-0">
+                    <div className="hidden group-hover:flex [@media(hover:none)]:flex items-center gap-0.5 flex-shrink-0">
                       <button
                         onClick={(e) => { e.stopPropagation(); handleToggle(f.path); }}
                         className="text-[9px] px-1 py-0.5 rounded hover:bg-white/5 transition-colors"

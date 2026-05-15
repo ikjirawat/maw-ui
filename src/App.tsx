@@ -18,6 +18,7 @@ import { InboxOverlay } from "./components/InboxView";
 import { WorktreeView } from "./components/WorktreeView";
 import { ChatView } from "./components/ChatView";
 import { DashboardView } from "./components/DashboardView";
+import { OfflineGrid } from "./components/OfflineGrid";
 import FederationView from "./components/FederationView";
 import DashboardPro from "./components/DashboardPro";
 import { ConnectPage } from "./components/ConnectPage";
@@ -94,7 +95,7 @@ function FloatingButtons() {
       >{sourceFilter === "all" ? "🌐" : sourceFilter === "local" ? "🏠" : "☁️"}</button>
 
       {showSounds && (
-        <div className="absolute right-16 top-[8.5rem] rounded-2xl overflow-hidden" style={{ background: "rgba(13,13,24,0.95)", border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(12px)", minWidth: 200 }}>
+        <div className="absolute right-0 sm:right-16 top-[8.5rem] rounded-2xl overflow-hidden" style={{ background: "rgba(13,13,24,0.95)", border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(12px)", minWidth: 200 }}>
           {SOUND_PROFILES.map(p => (
             <button key={p.id} onClick={() => { setSoundProfile(p.id); setCurrent(p.id); previewSound(p.id); }}
               className="w-full flex items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-white/[0.06]"
@@ -230,6 +231,8 @@ function Layout({ activeView, connected, reconnecting, agentCount, sessionCount,
 export function App() {
   useAudioUnlock();
 
+  const rawRoute = useHashRoute();
+
   // On hosted HTTPS origins without ?host=, there's no backend to talk to.
   // Show the connect page instead of empty views.
   const isHostedWithoutBackend =
@@ -238,11 +241,6 @@ export function App() {
     location.protocol === "https:" &&
     !location.hostname.match(/^(localhost|127\.0\.0\.1)$/);
 
-  if (isHostedWithoutBackend) {
-    return <ConnectPage />;
-  }
-
-  const rawRoute = useHashRoute();
   const { view: route, agentName: hashAgent } = parseHash(rawRoute);
   const [selectedAgent, setSelectedAgent] = useState<AgentState | null>(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
@@ -294,7 +292,7 @@ export function App() {
     return () => window.removeEventListener("keydown", handler, true);
   }, []);
 
-  const { sessions, agents, eventLog, addEvent, handleMessage, feedEvents, feedActive, agentFeedLog, teams } = useSessions();
+  const { sessions, agents, eventLog, addEvent, handleMessage, feedEvents, feedActive, agentFeedLog, teams, sleepingAgents } = useSessions();
 
   // Source filter: all / local / remote (synced via CustomEvent from FloatingButtons)
   const [sourceFilter, setSourceFilter] = useState<"all" | "local" | "remote">(() => (localStorage.getItem("office-source-filter") as any) || "all");
@@ -395,6 +393,10 @@ export function App() {
   const onCloseBroadcast = useCallback(() => setShowBroadcast(false), []);
   const onCloseSearch = useCallback(() => setShowOracleSearch(false), []);
 
+  if (isHostedWithoutBackend) {
+    return <ConnectPage />;
+  }
+
   // Shared props for Layout
   const layoutProps = {
     connected,
@@ -437,6 +439,7 @@ export function App() {
         <UniverseBg />
         <div className="relative z-10">
           <RoomGrid sessions={filteredSessions} agents={filteredAgents} onSelectAgent={onSelectAgent} />
+          <OfflineGrid sleepingAgents={sleepingAgents} />
         </div>
       </Layout>
     );

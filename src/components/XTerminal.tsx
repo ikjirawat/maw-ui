@@ -139,7 +139,10 @@ export function XTerminal({ target, onClose, onNavigate, siblings, onSelectSibli
       // Navigation shortcuts (work in both read-only and interactive)
       term.attachCustomKeyEventHandler((e) => {
         if (e.type !== "keydown") return true;
-        if (readOnly) return false; // Block all keys in read-only
+        if (readOnly) {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") return true;
+          return false;
+        }
         if (e.altKey && e.key === "ArrowLeft") { onNavigateRef.current(-1); return false; }
         if (e.altKey && e.key === "ArrowRight") { onNavigateRef.current(1); return false; }
         if (e.altKey && e.key >= "1" && e.key <= "9") {

@@ -23,7 +23,7 @@ export const ChatView = memo(function ChatView() {
   const toggleHighlight = (id: string) => setHighlighted(highlighted === id ? null : id);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-48px)]" style={{ background: "#0a0a0f" }}>
+    <div className="flex flex-col flex-1 min-h-0" style={{ background: "#0a0a0f" }}>
       {/* Header */}
       <div
         className="flex items-center gap-3 px-4 py-2.5 border-b flex-shrink-0 flex-wrap"
@@ -40,7 +40,7 @@ export const ChatView = memo(function ChatView() {
           </span>
         )}
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
           <div className="flex rounded-lg overflow-hidden" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
             {(["live", "timeline", "threads"] as const).map((m) => (
               <button
@@ -60,7 +60,7 @@ export const ChatView = memo(function ChatView() {
           <select
             value={viewAs}
             onChange={(e) => setViewAs(e.target.value)}
-            className="text-[11px] font-mono rounded-lg px-2 py-1 outline-none cursor-pointer"
+            className="text-[11px] font-mono rounded-lg px-2 py-1 min-h-[44px] outline-none cursor-pointer"
             style={{ background: "rgba(255,255,255,0.05)", color: agentColor(viewAs), border: "1px solid rgba(255,255,255,0.08)" }}
           >
             {oracleNames.map((n) => (
@@ -71,7 +71,7 @@ export const ChatView = memo(function ChatView() {
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            className="text-[11px] font-mono rounded-lg px-2 py-1 outline-none cursor-pointer"
+            className="text-[11px] font-mono rounded-lg px-2 py-1 min-h-[44px] outline-none cursor-pointer"
             style={{ background: "rgba(255,255,255,0.05)", color: "rgba(255,255,255,0.5)", border: "1px solid rgba(255,255,255,0.08)" }}
           >
             <option value="all">All</option>
